@@ -1,0 +1,42 @@
+# macOS / system files
+.DS_Store
+Thumbs.db
+
+# Editor / IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local TLS certificates
+certs/
+*.pem
+*.key
+*.crt
+
+# Go build outputs
+bin/
+dist/
+tmp/
+*.test
+*.prof
+coverage.out
+
+# Local app binaries
+quic-chat
+gateway
+
+# Logs
+*.log
+
+# Node artifacts, in case frontend tooling is added later
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*

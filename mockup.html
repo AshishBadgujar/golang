@@ -1,0 +1,2102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat UI Mockup</title>
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-page: #a8c5c5;
+        --shell-cream: #f7f1e3;
+        --shell-green: #e7efd3;
+        --panel: #ffffff;
+        --chat-bg: #f0f1ec;
+        --ink: #14181a;
+        --ink-2: #1c2122;
+        --text: #1f2422;
+        --muted: #8a8f8a;
+        --muted-2: #adb2ad;
+        --line: #ececea;
+        --bubble-out: #e9e9e6;
+        --bubble-in: #1a1f1f;
+        --green: #6dc15f;
+        --orange: #f5a623;
+        --hover: #f3f3ee;
+        --active: #e9eae5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        background: var(--bg-page);
+        font-family:
+          "Satoshi",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+        letter-spacing: -0.005em;
+        display: grid;
+        place-items: center;
+        padding: 40px 20px;
+      }
+
+      .app {
+        width: min(1180px, 100%);
+        height: min(820px, calc(100vh - 80px));
+        min-height: 660px;
+        padding: 10px;
+        gap: 2px;
+        border-radius: 28px;
+        background:
+          radial-gradient(
+            circle at 12% 88%,
+            rgba(199, 230, 191, 0.7),
+            transparent 35%
+          ),
+          radial-gradient(
+            circle at 92% 12%,
+            rgba(220, 238, 207, 0.55),
+            transparent 38%
+          ),
+          linear-gradient(125deg, #f7f1e3 0%, #f1ecdf 45%, #e7efd3 100%);
+        box-shadow:
+          0 30px 70px rgba(35, 87, 91, 0.28),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+        display: grid;
+        grid-template-columns: 450px 1fr;
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* ============== LIST PANEL ============== */
+      .list {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 2px;
+        min-height: 0;
+      }
+
+      .search {
+        height: 48px;
+        background: #ffffff;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 0 18px;
+      }
+      .search svg {
+        width: 17px;
+        height: 17px;
+        color: #9a9b94;
+        flex-shrink: 0;
+      }
+      .search input {
+        flex: 1;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        color: #14181a;
+      }
+      .search input::placeholder {
+        color: #9a9b94;
+      }
+
+      .messages-card {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        min-height: 0;
+        background: #ffffff;
+        border-radius: 20px;
+        position: relative;
+      }
+
+      /* ============== FAB (Add Friend) ============== */
+      .fab {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: #14181a;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        border: 0;
+        box-shadow:
+          0 8px 18px rgba(20, 24, 26, 0.28),
+          0 2px 4px rgba(20, 24, 26, 0.12);
+        transition:
+          transform 0.18s ease,
+          box-shadow 0.18s ease;
+        z-index: 6;
+      }
+      .fab:hover {
+        transform: translateY(-2px);
+        box-shadow:
+          0 12px 24px rgba(20, 24, 26, 0.32),
+          0 3px 6px rgba(20, 24, 26, 0.14);
+      }
+      .fab:active {
+        transform: translateY(0);
+      }
+      .fab svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      /* ============== ADD-FRIEND MODAL ============== */
+      .add-friend-state {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+      .modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(20, 24, 26, 0.45);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+        cursor: pointer;
+      }
+      .modal-card {
+        position: relative;
+        width: min(420px, calc(100% - 32px));
+        background: #fff;
+        border-radius: 18px;
+        padding: 22px;
+        box-shadow:
+          0 24px 60px rgba(0, 0, 0, 0.28),
+          0 0 0 1px rgba(0, 0, 0, 0.05);
+        transform: translateY(10px) scale(0.97);
+        transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .add-friend-state:checked ~ .modal {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .add-friend-state:checked ~ .modal .modal-card {
+        transform: translateY(0) scale(1);
+      }
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+      }
+      .modal-header h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: #14181a;
+      }
+      .modal-close {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        cursor: pointer;
+        color: #6f7570;
+        background: transparent;
+        transition: 0.12s background;
+        font-size: 18px;
+        line-height: 1;
+      }
+      .modal-close:hover {
+        background: #f3f3ee;
+        color: #14181a;
+      }
+      .modal-sub {
+        margin: 0 0 18px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .modal-form {
+        display: grid;
+        gap: 14px;
+      }
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+      .field label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #14181a;
+        letter-spacing: 0.01em;
+      }
+      .field input {
+        height: 42px;
+        padding: 0 14px;
+        border-radius: 10px;
+        border: 1px solid #e7e7e2;
+        background: #fafaf7;
+        font: inherit;
+        font-size: 14px;
+        color: #14181a;
+        outline: 0;
+        transition:
+          border-color 0.12s,
+          background 0.12s;
+      }
+      .field input:focus {
+        border-color: #14181a;
+        background: #fff;
+      }
+      .field input::placeholder {
+        color: #a4a8a4;
+      }
+      .modal-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 6px;
+      }
+      .btn {
+        height: 40px;
+        padding: 0 18px;
+        border-radius: 10px;
+        border: 0;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition:
+          background 0.12s,
+          opacity 0.12s;
+      }
+      .btn-secondary {
+        background: #f3f3ee;
+        color: #14181a;
+      }
+      .btn-secondary:hover {
+        background: #e9e9e2;
+      }
+      .btn-primary {
+        background: #14181a;
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: #2a2f32;
+      }
+
+      /* ============== IMAGE LIGHTBOX ============== */
+      .lb-state {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .photo {
+        cursor: zoom-in;
+        display: block;
+      }
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.94);
+        animation: lb-fade 0.18s ease;
+      }
+      @keyframes lb-fade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      .lb-backdrop {
+        position: absolute;
+        inset: 0;
+        cursor: zoom-out;
+      }
+      .lb-stage {
+        position: relative;
+        max-width: 92vw;
+        max-height: 82vh;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+      }
+      .lb-image {
+        display: none;
+        max-width: 92vw;
+        max-height: 82vh;
+        border-radius: 10px;
+        object-fit: contain;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+      }
+      .lb-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        z-index: 5;
+        background: linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.55),
+          transparent
+        );
+        color: #fff;
+      }
+      .lb-counter {
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+      }
+      .lb-num {
+        display: none;
+      }
+      .lb-close {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition: background 0.15s;
+        border: 0;
+      }
+      .lb-close:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
+      .lb-close svg {
+        width: 18px;
+        height: 18px;
+      }
+      .lb-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        display: none;
+        place-items: center;
+        cursor: pointer;
+        z-index: 5;
+        transition:
+          background 0.15s,
+          transform 0.12s;
+      }
+      .lb-nav:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
+      .lb-nav:active {
+        transform: translateY(-50%) scale(0.94);
+      }
+      .lb-prev {
+        left: 24px;
+      }
+      .lb-next {
+        right: 24px;
+      }
+      .lb-nav svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      /* Show lightbox when any image radio is checked */
+      #lb-1:checked ~ .lightbox,
+      #lb-2:checked ~ .lightbox,
+      #lb-3:checked ~ .lightbox,
+      #lb-4:checked ~ .lightbox,
+      #lb-5:checked ~ .lightbox {
+        display: flex;
+      }
+
+      /* Show the corresponding image */
+      #lb-1:checked ~ .lightbox .lb-image[data-id="1"],
+      #lb-2:checked ~ .lightbox .lb-image[data-id="2"],
+      #lb-3:checked ~ .lightbox .lb-image[data-id="3"],
+      #lb-4:checked ~ .lightbox .lb-image[data-id="4"],
+      #lb-5:checked ~ .lightbox .lb-image[data-id="5"] {
+        display: block;
+      }
+
+      /* Show corresponding prev/next buttons */
+      #lb-1:checked ~ .lightbox .lb-prev[data-from="1"],
+      #lb-2:checked ~ .lightbox .lb-prev[data-from="2"],
+      #lb-3:checked ~ .lightbox .lb-prev[data-from="3"],
+      #lb-4:checked ~ .lightbox .lb-prev[data-from="4"],
+      #lb-5:checked ~ .lightbox .lb-prev[data-from="5"],
+      #lb-1:checked ~ .lightbox .lb-next[data-from="1"],
+      #lb-2:checked ~ .lightbox .lb-next[data-from="2"],
+      #lb-3:checked ~ .lightbox .lb-next[data-from="3"],
+      #lb-4:checked ~ .lightbox .lb-next[data-from="4"],
+      #lb-5:checked ~ .lightbox .lb-next[data-from="5"] {
+        display: grid;
+      }
+
+      /* Show counter number */
+      #lb-1:checked ~ .lightbox .lb-num[data-id="1"],
+      #lb-2:checked ~ .lightbox .lb-num[data-id="2"],
+      #lb-3:checked ~ .lightbox .lb-num[data-id="3"],
+      #lb-4:checked ~ .lightbox .lb-num[data-id="4"],
+      #lb-5:checked ~ .lightbox .lb-num[data-id="5"] {
+        display: inline;
+      }
+
+      /* Prevent body scroll while lightbox is open */
+      body:has(#lb-1:checked),
+      body:has(#lb-2:checked),
+      body:has(#lb-3:checked),
+      body:has(#lb-4:checked),
+      body:has(#lb-5:checked) {
+        overflow: hidden;
+      }
+
+      @media (max-width: 600px) {
+        .lb-nav {
+          width: 44px;
+          height: 44px;
+        }
+        .lb-prev {
+          left: 12px;
+        }
+        .lb-next {
+          right: 12px;
+        }
+        .lb-bar {
+          padding: 0 16px;
+          height: 56px;
+        }
+      }
+
+      .list-title {
+        font-size: 21px;
+        font-weight: 500;
+        color: #14181a;
+        padding: 12px 20px 10px;
+        margin: 0;
+      }
+
+      .conversations {
+        overflow-y: auto;
+        min-height: 0;
+      }
+      .conversations::-webkit-scrollbar {
+        width: 6px;
+      }
+      .conversations::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.08);
+        border-radius: 3px;
+      }
+
+      .conv {
+        display: grid;
+        grid-template-columns: 36px 1fr auto;
+        gap: 12px;
+        padding: 10px 15px;
+        cursor: pointer;
+        align-items: center;
+      }
+      .conv:hover {
+        background: #f6f5f0;
+      }
+      .conv.active {
+        background: #a8c5c530;
+      }
+
+      .conv-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        position: relative;
+        overflow: visible;
+      }
+      .conv-avatar img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+      }
+      .conv-avatar .dot {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 10px;
+        height: 10px;
+        background: var(--green);
+        border-radius: 50%;
+        border: 2px solid #fff;
+      }
+
+      .conv-body {
+        min-width: 0;
+      }
+      .conv-name {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #14181a;
+        line-height: 1.1;
+      }
+      .conv-name .pin {
+        display: inline-grid;
+        place-items: center;
+        color: #14181a;
+        transform: translateY(-1px);
+      }
+      .conv-name .pin svg {
+        width: 12px;
+        height: 12px;
+      }
+      .conv-preview {
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-top: 3px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 500;
+      }
+      .conv-preview.typing {
+        color: var(--muted);
+        font-style: italic;
+      }
+
+      .conv-meta {
+        display: grid;
+        gap: 6px;
+        justify-items: end;
+        align-items: center;
+      }
+      .conv-time {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .check {
+        color: var(--green);
+        display: inline-flex;
+      }
+      .check svg {
+        width: 16px;
+        height: 12px;
+      }
+      .notif-dot {
+        width: 8px;
+        height: 8px;
+        background: var(--orange);
+        border-radius: 50%;
+      }
+
+      /* ============== CHAT PANEL ============== */
+      .chat {
+        background: var(--chat-bg);
+        border-radius: 22px;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      }
+
+      .chat-header {
+        background: #fff;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .chat-user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .chat-user img {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+      .chat-user h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: #14181a;
+      }
+      .chat-user .online {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11.5px;
+        color: var(--muted);
+        margin-top: 2px;
+        font-weight: 500;
+      }
+      .chat-user .online::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+
+      .messages {
+        overflow-y: auto;
+        padding: 0px 16px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .messages::-webkit-scrollbar {
+        width: 6px;
+      }
+      .messages::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.08);
+        border-radius: 3px;
+      }
+
+      .msg {
+        display: flex;
+        gap: 0;
+        max-width: 78%;
+        align-items: flex-start;
+      }
+      .msg.in {
+        align-self: flex-start;
+      }
+      .msg.out {
+        align-self: flex-end;
+        flex-direction: row-reverse;
+      }
+      .msg-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        object-fit: cover;
+      }
+      .msg.in .msg-avatar {
+        position: relative;
+        z-index: 2;
+        margin-right: -14px;
+        margin-top: -4px;
+        border: 2px solid var(--chat-bg);
+      }
+      .msg-content {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+      }
+      .msg.out .msg-content {
+        align-items: flex-end;
+      }
+
+      .bubble {
+        background: var(--bubble-in);
+        color: #f1f1ee;
+        padding: 11px 16px;
+        border-radius: 4px 18px 18px 18px;
+        font-size: 13.5px;
+        line-height: 1.45;
+        font-weight: 500;
+        max-width: 100%;
+      }
+      .msg.in .bubble,
+      .msg.in .photos,
+      .msg.in .property {
+        padding-left: 26px;
+      }
+      .msg.out .bubble {
+        background: var(--bubble-out);
+        color: #14181a;
+        border-radius: 18px 4px 18px 18px;
+      }
+
+      .meta {
+        font-size: 10.5px;
+        color: var(--muted);
+        padding: 0 4px;
+      }
+
+      /* Voice message */
+      .voice {
+        background: var(--bubble-out);
+        color: #14181a;
+        padding: 10px 14px 10px 10px;
+        border-radius: 18px 4px 18px 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 220px;
+      }
+      .voice .play {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #14181a;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        border: 0;
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+      .voice .play svg {
+        width: 12px;
+        height: 12px;
+        margin-left: 2px;
+      }
+      .wave {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        flex: 1;
+        height: 28px;
+      }
+      .wave span {
+        flex: 1;
+        background: #14181a;
+        border-radius: 2px;
+        opacity: 0.85;
+      }
+      .voice .dur {
+        font-size: 12px;
+        font-weight: 600;
+        color: #14181a;
+      }
+
+      /* Property bubble */
+      .property {
+        background: var(--bubble-in);
+        color: #f1f1ee;
+        border-radius: 18px;
+        padding: 14px;
+        max-width: 420px;
+      }
+      .property p {
+        margin: 0 0 12px;
+        font-size: 13px;
+        line-height: 1.5;
+        font-weight: 500;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .stat {
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 10px 11px;
+      }
+      .stat .ico {
+        display: grid;
+        place-items: start;
+        color: #cfd2cc;
+        margin-bottom: 22px;
+      }
+      .stat .ico svg {
+        width: 15px;
+        height: 15px;
+      }
+      .stat .label {
+        font-size: 10.5px;
+        color: #a8aca6;
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+      .stat .val {
+        font-size: 17px;
+        font-weight: 700;
+        color: #fff;
+        letter-spacing: -0.01em;
+      }
+
+      /* Photos bubble */
+      .photos {
+        background: var(--bubble-in);
+        color: #f1f1ee;
+        border-radius: 18px;
+        padding: 14px;
+        max-width: 420px;
+      }
+      .photos > p {
+        margin: 0 0 10px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .photo-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .photo {
+        aspect-ratio: 1 / 1;
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+        background: #2a2f30;
+      }
+      .photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .photo .more {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-weight: 700;
+        font-size: 18px;
+      }
+
+      /* Input */
+      .input-row {
+        padding: 0px 16px 16px;
+        display: flex;
+        align-items: center;
+        gap: 0;
+        position: relative;
+      }
+      .input-wrap {
+        flex: 1;
+        background: #fff;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 56px 0 16px;
+        height: 48px;
+        position: relative;
+        z-index: 1;
+      }
+      .input-wrap input {
+        flex: 1;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        font: inherit;
+        font-size: 13.5px;
+        color: var(--text);
+        min-width: 0;
+      }
+      .input-wrap input::placeholder {
+        color: #a4a8a4;
+      }
+
+      /* Attach (clip) button + popup menu */
+      .attach {
+        position: relative;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: transparent;
+        border: 0;
+        color: #6f7570;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition:
+          0.15s background,
+          0.15s color;
+      }
+      .attach:hover,
+      .attach:focus-visible {
+        background: #f3f3ee;
+        color: #14181a;
+      }
+      .attach > svg {
+        width: 19px;
+        height: 19px;
+      }
+      .attach-menu {
+        position: absolute;
+        bottom: calc(100% + 10px);
+        left: -6px;
+        display: grid;
+        gap: 2px;
+        min-width: 168px;
+        padding: 6px;
+        background: #fff;
+        border-radius: 14px;
+        box-shadow:
+          0 12px 28px rgba(0, 0, 0, 0.12),
+          0 0 0 1px rgba(0, 0, 0, 0.05);
+        opacity: 0;
+        transform: translateY(6px) scale(0.97);
+        transform-origin: bottom left;
+        pointer-events: none;
+        transition:
+          opacity 0.18s,
+          transform 0.18s;
+        z-index: 10;
+      }
+      .attach:hover .attach-menu,
+      .attach:focus-within .attach-menu,
+      .attach-menu:hover {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+      }
+      .attach-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #14181a;
+        cursor: pointer;
+        transition: background 0.12s;
+      }
+      .attach-item:hover {
+        background: #f5f5f1;
+      }
+      .attach-item svg {
+        width: 16px;
+        height: 16px;
+        color: #6f7570;
+        flex-shrink: 0;
+      }
+
+      /* Send button — overlaps the input pill on the right */
+      .send {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #14181a;
+        border: 0;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        position: absolute;
+        right: 18px;
+        top: 0;
+        z-index: 2;
+      }
+      .send svg {
+        width: 18px;
+        height: 18px;
+        transform: translateX(-1px);
+      }
+
+      /* ===================================================
+         CREATIVE RESPONSIVE LAYERS
+         =================================================== */
+
+      .mob-chat-state {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .m-list-overlay,
+      .back-btn {
+        display: none;
+      }
+
+      /* --- Large laptop --- */
+      @media (max-width: 1280px) {
+        body {
+          padding: 24px 16px;
+        }
+        .app {
+          grid-template-columns: 420px 1fr;
+          height: min(800px, calc(100vh - 48px));
+        }
+      }
+
+      /* --- Small laptop / tablet landscape --- */
+      @media (max-width: 1024px) {
+        body {
+          padding: 16px 12px;
+        }
+        .app {
+          grid-template-columns: 360px 1fr;
+          border-radius: 22px;
+          height: calc(100vh - 32px);
+          min-height: 0;
+          padding: 8px;
+        }
+        .conv {
+          padding: 10px 14px;
+        }
+        .list-title {
+          padding: 12px 18px 10px;
+        }
+        .messages {
+          padding: 0px 18px 12px;
+        }
+        .input-row {
+          padding: 0px 18px 18px;
+        }
+        .property,
+        .photos {
+          max-width: 100%;
+        }
+      }
+
+      /* --- Tablet portrait --- */
+      @media (max-width: 900px) {
+        .app {
+          grid-template-columns: 320px 1fr;
+        }
+        .conv {
+          grid-template-columns: 34px 1fr auto;
+          gap: 10px;
+          padding: 10px 14px;
+        }
+        .conv-avatar {
+          width: 34px;
+          height: 34px;
+        }
+        .conv-name {
+          font-size: 13.5px;
+        }
+        .conv-preview {
+          font-size: 11.5px;
+        }
+        .list-title {
+          font-size: 20px;
+          font-weight: 500;
+          padding: 12px 16px 10px;
+        }
+        .messages {
+          padding: 0px 16px 10px;
+        }
+        .chat-header {
+          padding: 14px 16px;
+        }
+        .input-row {
+          padding: 0px 16px 16px;
+        }
+        .send {
+          width: 46px;
+          height: 46px;
+          right: 20px;
+        }
+      }
+
+      /* --- MOBILE: chat slides over list --- */
+      @media (max-width: 720px) {
+        body {
+          padding: 0;
+          place-items: stretch;
+        }
+        .app {
+          width: 100%;
+          height: 100vh;
+          height: 100dvh;
+          min-height: 100vh;
+          max-height: 100vh;
+          border-radius: 0;
+          grid-template-columns: 1fr;
+          padding: 0;
+        }
+
+        /* List takes the main area — match desktop tight gap & flush cards */
+        .list {
+          grid-row: 1;
+          grid-column: 1;
+          margin: 0;
+          padding: 0;
+          overflow-y: auto;
+          gap: 2px;
+          position: relative;
+        }
+        .search {
+          background: #ffffff;
+          gap: 2px;
+          box-shadow: none;
+        }
+        .messages-card {
+          box-shadow: none;
+          padding: 0;
+        }
+        .list-title {
+          font-size: 21px;
+          font-weight: 500;
+          padding: 12px 20px 10px;
+        }
+        .conv {
+          padding: 10px 15px;
+        }
+        .conv.active {
+          background: #a8c5c530;
+          box-shadow: none;
+        }
+
+        /* Tap area covers conversations card → opens chat */
+        .m-list-overlay {
+          display: block;
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 60px;
+          bottom: 0;
+          z-index: 5;
+          cursor: pointer;
+          border-radius: 20px;
+        }
+
+        /* Chat slides in from the right as an overlay */
+        .chat {
+          position: absolute;
+          inset: 0;
+          grid-row: 1;
+          grid-column: 1;
+          margin: 0;
+          transform: translateX(100%);
+          transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+          z-index: 20;
+          will-change: transform;
+        }
+        .mob-chat-state:checked ~ .app .chat {
+          transform: translateX(0);
+          box-shadow: -16px 0 50px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Back button shown on mobile */
+        .back-btn {
+          display: grid;
+          place-items: center;
+          width: 32px;
+          height: 32px;
+          border-radius: 8px;
+          background: transparent;
+          border: 0;
+          cursor: pointer;
+          color: #14181a;
+          flex-shrink: 0;
+        }
+        .back-btn:hover {
+          background: rgba(0, 0, 0, 0.04);
+        }
+        .back-btn svg {
+          width: 20px;
+          height: 20px;
+        }
+
+        /* Chat header — match desktop tight padding, left-aligned with gap */
+        .chat-header {
+          padding: 12px 16px;
+          justify-content: flex-start;
+          gap: 8px;
+        }
+        .chat-user img {
+          width: 40px;
+          height: 40px;
+        }
+
+        /* Messages — match chat-header padding for symmetric edges */
+        .messages {
+          padding: 0 16px 10px;
+          gap: 12px;
+          overflow-x: hidden;
+        }
+        .msg {
+          max-width: 85%;
+        }
+        .property,
+        .photos {
+          max-width: 100%;
+        }
+
+        /* Input — match chat-header padding */
+        .input-row {
+          padding: 0 16px 16px;
+          min-width: 0;
+        }
+        .input-wrap {
+          height: 46px;
+          padding: 0 56px 0 16px;
+          min-width: 0;
+        }
+        .send {
+          width: 46px;
+          height: 46px;
+          right: 20px;
+        }
+      }
+
+      /* --- Small mobile --- */
+      @media (max-width: 380px) {
+        .messages {
+          padding: 0px 12px 8px;
+        }
+        .stats {
+          gap: 6px;
+        }
+        .stat {
+          padding: 9px 9px;
+        }
+        .stat .val {
+          font-size: 15px;
+        }
+        .conv-preview {
+          font-size: 11px;
+        }
+        .list-title {
+          font-size: 19px;
+          font-weight: 500;
+          padding: 10px 16px 8px;
+        }
+        .chat-user h2 {
+          font-size: 15px;
+        }
+        .conv {
+          padding: 10px 12px;
+        }
+        .send {
+          width: 42px;
+          height: 42px;
+          right: 18px;
+        }
+        .attach {
+          width: 28px;
+          height: 28px;
+        }
+      }
+
+      /* Reduced motion */
+      @media (prefers-reduced-motion: reduce) {
+        .chat {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <input type="checkbox" id="mob-chat" class="mob-chat-state" hidden />
+    <input type="checkbox" id="add-friend" class="add-friend-state" hidden />
+    <!-- Lightbox state radios (one per image + closed) -->
+    <input type="radio" name="lb" id="lb-close" class="lb-state" checked hidden />
+    <input type="radio" name="lb" id="lb-1" class="lb-state" hidden />
+    <input type="radio" name="lb" id="lb-2" class="lb-state" hidden />
+    <input type="radio" name="lb" id="lb-3" class="lb-state" hidden />
+    <input type="radio" name="lb" id="lb-4" class="lb-state" hidden />
+    <input type="radio" name="lb" id="lb-5" class="lb-state" hidden />
+    <div class="app">
+      <!-- ============== RAIL ============== -->
+      <!-- ============== LIST ============== -->
+      <section class="list">
+        <div class="search">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input type="text" placeholder="Search" />
+        </div>
+
+        <div class="messages-card">
+          <h1 class="list-title">Messages</h1>
+
+          <div class="conversations">
+            <div class="conv">
+              <div class="conv-avatar">
+                <img src="https://i.pravatar.cc/100?img=12" alt="" />
+                <span class="dot"></span>
+              </div>
+              <div class="conv-body">
+                <div class="conv-name">
+                  <span class="pin"
+                    ><svg viewBox="0 0 24 24" fill="currentColor">
+                      <path
+                        d="M16 3.5c.6 0 1 .4 1 1 0 .3-.1.5-.3.7l-1.4 1.4 1.5 5.6 2.3 2.3c.4.4.4 1 0 1.4-.2.2-.5.3-.7.3h-5.7l-4.5 4.5c-.2.2-.5.3-.7.3-.6 0-1-.4-1-1 0-.3.1-.5.3-.7l4.5-4.5V8.9L8 6.6c-.4-.4-.4-1 0-1.4.2-.2.5-.3.7-.3h5.6l1.4-1.4c.2-.2.4-.3.6-.3z"
+                      /></svg
+                  ></span>
+                  John Doe
+                </div>
+                <div class="conv-preview">
+                  How's going with your property search? Found anything you like yet?
+                </div>
+              </div>
+              <div class="conv-meta">
+                <span class="conv-time">4:45 pm</span>
+                <span class="check"
+                  ><svg
+                    viewBox="0 0 18 14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m1 7 4 4 8-8" />
+                    <path d="m6 11 4-4M14 3l-3 3" /></svg
+                ></span>
+              </div>
+            </div>
+
+            <div class="conv">
+              <div class="conv-avatar">
+                <img src="https://i.pravatar.cc/100?img=15" alt="" />
+                <span class="dot"></span>
+              </div>
+              <div class="conv-body">
+                <div class="conv-name">Travis Barker</div>
+                <div class="conv-preview typing">… is typing</div>
+              </div>
+              <div class="conv-meta">
+                <span class="conv-time">5:38 pm</span>
+                <span class="check"
+                  ><svg
+                    viewBox="0 0 18 14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m1 7 4 4 8-8" />
+                    <path d="m6 11 4-4M14 3l-3 3" /></svg
+                ></span>
+              </div>
+            </div>
+
+            <div class="conv">
+              <div class="conv-avatar">
+                <img src="https://i.pravatar.cc/100?img=5" alt="" />
+                <span class="dot"></span>
+              </div>
+              <div class="conv-body">
+                <div class="conv-name">Kate Rose</div>
+                <div class="conv-preview">
+                  Looking forward to discussing real estate opportunities together
+                </div>
+              </div>
+              <div class="conv-meta">
+                <span class="conv-time">5:04 pm</span>
+                <span class="check"
+                  ><svg
+                    viewBox="0 0 18 14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m1 7 4 4 8-8" />
+                    <path d="m6 11 4-4M14 3l-3 3" /></svg
+                ></span>
+              </div>
+            </div>
+            <div class="conv">
+              <div class="conv-avatar">
+                <img src="https://i.pravatar.cc/100?img=5" alt="" />
+                <span class="dot"></span>
+              </div>
+              <div class="conv-body">
+                <div class="conv-name">Kate Rose</div>
+                <div class="conv-preview">
+                  Looking forward to discussing real estate opportunities together
+                </div>
+              </div>
+              <div class="conv-meta">
+                <span class="conv-time">5:04 pm</span>
+                <span class="check"
+                  ><svg
+                    viewBox="0 0 18 14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m1 7 4 4 8-8" />
+                    <path d="m6 11 4-4M14 3l-3 3" /></svg
+                ></span>
+              </div>
+            </div>
+            <div class="conv">
+              <div class="conv-avatar">
+                <img src="https://i.pravatar.cc/100?img=5" alt="" />
+                <span class="dot"></span>
+              </div>
+              <div class="conv-body">
+                <div class="conv-name">Kate Rose</div>
+                <div class="conv-preview">
+                  Looking forward to discussing real estate opportunities together
+                </div>
+              </div>
+              <div class="conv-meta">
+                <span class="conv-time">5:04 pm</span>
+                <span class="check"
+                  ><svg
+                    viewBox="0 0 18 14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m1 7 4 4 8-8" />
+                    <path d="m6 11 4-4M14 3l-3 3" /></svg
+                ></span>
+              </div>
+            </div>
+            <div class="conv">
+              <div class="conv-avatar">
+                <img src="https://i.pravatar.cc/100?img=5" alt="" />
+                <span class="dot"></span>
+              </div>
+              <div class="conv-body">
+                <div class="conv-name">Kate Rose</div>
+                <div class="conv-preview">
+                  Looking forward to discussing real estate opportunities together
+                </div>
+              </div>
+              <div class="conv-meta">
+                <span class="conv-time">5:04 pm</span>
+                <span class="check"
+                  ><svg
+                    viewBox="0 0 18 14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m1 7 4 4 8-8" />
+                    <path d="m6 11 4-4M14 3l-3 3" /></svg
+                ></span>
+              </div>
+            </div>
+
+            <div class="conv">
+              <div class="conv-avatar">
+                <img src="https://i.pravatar.cc/100?img=33" alt="" />
+                <span class="dot"></span>
+              </div>
+              <div class="conv-body">
+                <div class="conv-name">Robert Parker</div>
+                <div class="conv-preview">
+                  That's fantastic news about the new listing in the downtown area!
+                </div>
+              </div>
+              <div class="conv-meta">
+                <span class="conv-time">4:22 pm</span>
+                <span class="notif-dot"></span>
+              </div>
+            </div>
+
+            <div class="conv">
+              <div class="conv-avatar">
+                <img src="https://i.pravatar.cc/100?img=20" alt="" />
+                <span class="dot"></span>
+              </div>
+              <div class="conv-body">
+                <div class="conv-name">Emily Johnson</div>
+                <div class="conv-preview">
+                  Take a look at my recent real estate post and let me know your thoughts
+                </div>
+              </div>
+              <div class="conv-meta">
+                <span class="conv-time">3:59 pm</span>
+              </div>
+            </div>
+
+            <div class="conv">
+              <div class="conv-avatar">
+                <img src="https://i.pravatar.cc/100?img=49" alt="" />
+                <span class="dot"></span>
+              </div>
+              <div class="conv-body">
+                <div class="conv-name">Sophia Brown</div>
+                <div class="conv-preview">
+                  Discover amazing properties on my page!
+                </div>
+              </div>
+              <div class="conv-meta">
+                <span class="conv-time">3:24 am</span>
+              </div>
+            </div>
+
+            <div class="conv">
+              <div class="conv-avatar">
+                <img src="https://i.pravatar.cc/100?img=68" alt="" />
+                <span class="dot"></span>
+              </div>
+              <div class="conv-body">
+                <div class="conv-name">Frederick K.</div>
+                <div class="conv-preview">
+                  Are you considering pest control options for the new property?
+                </div>
+              </div>
+              <div class="conv-meta">
+                <span class="conv-time">1:06 pm</span>
+              </div>
+            </div>
+
+            <div class="conv active">
+              <div class="conv-avatar">
+                <img src="https://i.pravatar.cc/100?img=11" alt="" />
+                <span class="dot"></span>
+              </div>
+              <div class="conv-body">
+                <div class="conv-name">Alexander Jameson</div>
+                <div class="conv-preview">
+                  What day and time works best for you to come by for the viewing?
+                </div>
+              </div>
+              <div class="conv-meta">
+                <span class="conv-time">12:57 am</span>
+              </div>
+            </div>
+
+            <div class="conv">
+              <div class="conv-avatar">
+                <img src="https://i.pravatar.cc/100?img=14" alt="" />
+                <span class="dot"></span>
+              </div>
+              <div class="conv-body">
+                <div class="conv-name">Tom Hardy</div>
+                <div class="conv-preview">
+                  This property has such a unique design vibe, you should check it out
+                </div>
+              </div>
+              <div class="conv-meta">
+                <span class="conv-time">12:43 pm</span>
+              </div>
+            </div>
+
+            <div class="conv">
+              <div class="conv-avatar">
+                <img src="https://i.pravatar.cc/100?img=47" alt="" />
+                <span class="dot"></span>
+              </div>
+              <div class="conv-body">
+                <div class="conv-name">Vivienne Marigold</div>
+                <div class="conv-preview">&nbsp;</div>
+              </div>
+              <div class="conv-meta">
+                <span class="conv-time">12:17 pm</span>
+              </div>
+            </div>
+          </div>
+          <label for="add-friend" class="fab" aria-label="Add friend">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="10" cy="9" r="3.5" />
+              <path d="M3.5 19a6.5 6.5 0 0 1 13 0" />
+              <path d="M19 8v6M16 11h6" />
+            </svg>
+          </label>
+        </div>
+        <label
+          for="mob-chat"
+          class="m-list-overlay"
+          aria-label="Open chat"
+        ></label>
+      </section>
+
+      <!-- ============== CHAT ============== -->
+      <section class="chat">
+        <header class="chat-header">
+          <label for="mob-chat" class="back-btn" aria-label="Back">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M15 6 9 12l6 6" />
+            </svg>
+          </label>
+          <div class="chat-user">
+            <img src="https://i.pravatar.cc/100?img=11" alt="" />
+            <div>
+              <h2>Alexander Jameson</h2>
+              <div class="online">Online</div>
+            </div>
+          </div>
+        </header>
+
+        <div class="messages">
+          <div class="msg in">
+            <img
+              class="msg-avatar"
+              src="https://i.pravatar.cc/60?img=11"
+              alt=""
+            />
+            <div class="msg-content">
+              <div class="bubble">I'm a manager that's here to help</div>
+              <span class="meta">10:37 am</span>
+            </div>
+          </div>
+          <div class="msg in">
+            <img
+              class="msg-avatar"
+              src="https://i.pravatar.cc/60?img=11"
+              alt=""
+            />
+            <div class="msg-content">
+              <div class="bubble">I'm a manager that's here to help</div>
+              <span class="meta">10:37 am</span>
+            </div>
+          </div>
+          <div class="msg in">
+            <img
+              class="msg-avatar"
+              src="https://i.pravatar.cc/60?img=11"
+              alt=""
+            />
+            <div class="msg-content">
+              <div class="bubble">I'm a manager that's here to help</div>
+              <span class="meta">10:37 am</span>
+            </div>
+          </div>
+          <div class="msg in">
+            <img
+              class="msg-avatar"
+              src="https://i.pravatar.cc/60?img=11"
+              alt=""
+            />
+            <div class="msg-content">
+              <div class="bubble">I'm a manager that's here to help</div>
+              <span class="meta">10:37 am</span>
+            </div>
+          </div>
+          <div class="msg in">
+            <img
+              class="msg-avatar"
+              src="https://i.pravatar.cc/60?img=11"
+              alt=""
+            />
+            <div class="msg-content">
+              <div class="bubble">I'm a manager that's here to help</div>
+              <span class="meta">10:37 am</span>
+            </div>
+          </div>
+          <div class="msg in">
+            <img
+              class="msg-avatar"
+              src="https://i.pravatar.cc/60?img=11"
+              alt=""
+            />
+            <div class="msg-content">
+              <div class="bubble">I'm a manager that's here to help</div>
+              <span class="meta">10:37 am</span>
+            </div>
+          </div>
+
+          <div class="msg out">
+            <div class="msg-content">
+              <div class="voice">
+                <button class="play">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 4v16l14-8z" />
+                  </svg>
+                </button>
+                <div class="wave">
+                  <span style="height: 30%"></span
+                  ><span style="height: 55%"></span
+                  ><span style="height: 40%"></span>
+                  <span style="height: 70%"></span
+                  ><span style="height: 90%"></span
+                  ><span style="height: 60%"></span>
+                  <span style="height: 45%"></span
+                  ><span style="height: 80%"></span
+                  ><span style="height: 55%"></span>
+                  <span style="height: 35%"></span
+                  ><span style="height: 65%"></span
+                  ><span style="height: 85%"></span>
+                  <span style="height: 50%"></span
+                  ><span style="height: 75%"></span
+                  ><span style="height: 40%"></span>
+                  <span style="height: 60%"></span
+                  ><span style="height: 30%"></span
+                  ><span style="height: 55%"></span>
+                  <span style="height: 70%"></span
+                  ><span style="height: 45%"></span
+                  ><span style="height: 35%"></span>
+                  <span style="height: 60%"></span
+                  ><span style="height: 50%"></span
+                  ><span style="height: 25%"></span>
+                  <span style="height: 40%"></span
+                  ><span style="height: 30%"></span
+                  ><span style="height: 50%"></span>
+                  <span style="height: 35%"></span
+                  ><span style="height: 25%"></span
+                  ><span style="height: 40%"></span>
+                </div>
+                <span class="dur">2:19</span>
+              </div>
+              <span class="meta">10:41 am</span>
+            </div>
+          </div>
+
+          <div class="msg in">
+            <img
+              class="msg-avatar"
+              src="https://i.pravatar.cc/60?img=11"
+              alt=""
+            />
+            <div class="msg-content">
+              <div class="photos">
+                <p>Here are the photos:</p>
+                <div class="photo-grid">
+                  <label for="lb-1" class="photo">
+                    <img
+                      src="https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=300&q=70"
+                      alt=""
+                    />
+                  </label>
+                  <label for="lb-2" class="photo">
+                    <img
+                      src="https://images.unsplash.com/photo-1556909114-44e3e70034e2?w=300&q=70"
+                      alt=""
+                    />
+                  </label>
+                  <label for="lb-3" class="photo">
+                    <img
+                      src="https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=300&q=70"
+                      alt=""
+                    />
+                    <div class="more">3+</div>
+                  </label>
+                </div>
+              </div>
+              <span class="meta">11:19 am</span>
+            </div>
+          </div>
+
+          <div class="msg out">
+            <div class="msg-content">
+              <div class="bubble">
+                Looks good 👍, I want to sign up for a viewing
+              </div>
+              <span class="meta">12:23 pm</span>
+            </div>
+          </div>
+
+          <div class="msg in">
+            <img
+              class="msg-avatar"
+              src="https://i.pravatar.cc/60?img=11"
+              alt=""
+            />
+            <div class="msg-content">
+              <div class="bubble">
+                What day and time works best for you to come by for the viewing?
+                Let me know, and I'll confirm the appointment right away.
+              </div>
+              <span class="meta">12:57 pm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-row">
+          <div class="input-wrap">
+            <button
+              type="button"
+              class="attach"
+              aria-label="Attach file"
+              aria-haspopup="menu"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M21 12.5 12.5 21a5.5 5.5 0 0 1-7.78-7.78L13.5 4.44a3.7 3.7 0 1 1 5.23 5.23l-8.78 8.78a1.85 1.85 0 1 1-2.62-2.62l7.9-7.9"
+                />
+              </svg>
+              <span class="attach-menu" role="menu">
+                <span class="attach-item" role="menuitem">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"
+                    />
+                    <path d="M14 3v5h5" />
+                  </svg>
+                  Document
+                </span>
+                <span class="attach-item" role="menuitem">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <circle cx="9" cy="10" r="1.5" />
+                    <path d="m21 17-5-5-9 9" />
+                  </svg>
+                  Image
+                </span>
+                <span class="attach-item" role="menuitem">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M9 18V6l11-2v12" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="17" cy="16" r="3" />
+                  </svg>
+                  Audio
+                </span>
+                <span class="attach-item" role="menuitem">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="9" y="3" width="6" height="12" rx="3" />
+                    <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" />
+                  </svg>
+                  Record Audio
+                </span>
+              </span>
+            </button>
+            <input type="text" placeholder="Write a Message" />
+          </div>
+          <button class="send" aria-label="Send">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m4 12 16-8-6 18-3-7-7-3Z" />
+            </svg>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============== ADD-FRIEND MODAL ============== -->
+    <div class="modal" role="dialog" aria-labelledby="add-friend-title">
+      <label for="add-friend" class="modal-backdrop" aria-label="Close"></label>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="add-friend-title">Add a Friend</h3>
+          <label for="add-friend" class="modal-close" aria-label="Close"
+            >×</label
+          >
+        </div>
+        <p class="modal-sub">
+          Send a friend request by entering their user ID and a display name to
+          remember them by.
+        </p>
+        <form class="modal-form" onsubmit="event.preventDefault()">
+          <div class="field">
+            <label for="friend-userid">User ID</label>
+            <input
+              id="friend-userid"
+              type="text"
+              placeholder="e.g. alex_jameson"
+              autocomplete="off"
+            />
+          </div>
+          <div class="field">
+            <label for="friend-display">Display Name</label>
+            <input
+              id="friend-display"
+              type="text"
+              placeholder="e.g. Alex"
+              autocomplete="off"
+            />
+          </div>
+          <div class="modal-actions">
+            <label for="add-friend" class="btn btn-secondary">Cancel</label>
+            <button type="submit" class="btn btn-primary">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                width="14"
+                height="14"
+              >
+                <circle cx="10" cy="9" r="3.5" />
+                <path d="M3.5 19a6.5 6.5 0 0 1 13 0" />
+                <path d="M19 8v6M16 11h6" />
+              </svg>
+              Add Friend
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============== IMAGE LIGHTBOX ============== -->
+    <div class="lightbox" role="dialog" aria-label="Image viewer">
+      <label for="lb-close" class="lb-backdrop" aria-label="Close"></label>
+
+      <div class="lb-bar">
+        <div class="lb-counter">
+          <span class="lb-num" data-id="1">1</span>
+          <span class="lb-num" data-id="2">2</span>
+          <span class="lb-num" data-id="3">3</span>
+          <span class="lb-num" data-id="4">4</span>
+          <span class="lb-num" data-id="5">5</span>
+          <span style="opacity:.55"> / 5</span>
+        </div>
+        <label for="lb-close" class="lb-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </label>
+      </div>
+
+      <div class="lb-stage">
+        <img
+          class="lb-image"
+          data-id="1"
+          src="https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=1400&q=85"
+          alt="Bedroom"
+        />
+        <img
+          class="lb-image"
+          data-id="2"
+          src="https://images.unsplash.com/photo-1556909114-44e3e70034e2?w=1400&q=85"
+          alt="Kitchen"
+        />
+        <img
+          class="lb-image"
+          data-id="3"
+          src="https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=1400&q=85"
+          alt="Bathroom"
+        />
+        <img
+          class="lb-image"
+          data-id="4"
+          src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=1400&q=85"
+          alt="Living room"
+        />
+        <img
+          class="lb-image"
+          data-id="5"
+          src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1400&q=85"
+          alt="Exterior"
+        />
+      </div>
+
+      <!-- Prev arrows (one per current image, wraps around) -->
+      <label for="lb-5" class="lb-nav lb-prev" data-from="1" aria-label="Previous">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6 9 12l6 6" /></svg>
+      </label>
+      <label for="lb-1" class="lb-nav lb-prev" data-from="2" aria-label="Previous">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6 9 12l6 6" /></svg>
+      </label>
+      <label for="lb-2" class="lb-nav lb-prev" data-from="3" aria-label="Previous">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6 9 12l6 6" /></svg>
+      </label>
+      <label for="lb-3" class="lb-nav lb-prev" data-from="4" aria-label="Previous">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6 9 12l6 6" /></svg>
+      </label>
+      <label for="lb-4" class="lb-nav lb-prev" data-from="5" aria-label="Previous">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6 9 12l6 6" /></svg>
+      </label>
+
+      <!-- Next arrows -->
+      <label for="lb-2" class="lb-nav lb-next" data-from="1" aria-label="Next">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+      </label>
+      <label for="lb-3" class="lb-nav lb-next" data-from="2" aria-label="Next">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+      </label>
+      <label for="lb-4" class="lb-nav lb-next" data-from="3" aria-label="Next">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+      </label>
+      <label for="lb-5" class="lb-nav lb-next" data-from="4" aria-label="Next">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+      </label>
+      <label for="lb-1" class="lb-nav lb-next" data-from="5" aria-label="Next">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+      </label>
+    </div>
+  </body>
+</html>
