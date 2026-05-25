@@ -8,6 +8,7 @@ import {
 import { createStore } from "./state/store.js";
 import { WebTransportClient } from "./transport/webtransport-client.js";
 import { renderApp } from "./ui/render.js";
+import { createId } from "./utils/id.js";
 
 const PROFILE_KEY = "quic-chat-profile-v1";
 const CONTACTS_KEY = "quic-chat-contacts-v1";
@@ -509,7 +510,7 @@ async function sendMediaFiles(files) {
   }
 
   const caption = elements.messageInput.value.trim();
-  const groupId = files.length > 1 ? `g_${crypto.randomUUID()}` : null;
+  const groupId = files.length > 1 ? createId("g") : null;
 
   let sentAny = false;
   for (let i = 0; i < files.length; i += 1) {
@@ -810,7 +811,7 @@ function appendSystemMessage(body, peerUserId = store.getState().activeContactId
     messages: [
       ...state.messages,
       {
-        id: crypto.randomUUID(),
+        id: createId(),
         peerUserId,
         type: "system",
         body,
@@ -886,7 +887,7 @@ function getOrCreateProfile() {
 }
 
 function createProfile() {
-  const userId = `user_${crypto.randomUUID()}`;
+  const userId = createId("user");
   const username = `User ${shortUserId(userId)}`;
   return {
     userId,
@@ -921,6 +922,6 @@ function shortUserId(userId) {
 }
 
 function createCartoonAvatarUrl(username) {
-  const seed = encodeURIComponent(`${username}-${crypto.randomUUID()}`);
+  const seed = encodeURIComponent(`${username}-${createId("avatar")}`);
   return `https://api.dicebear.com/9.x/adventurer/svg?seed=${seed}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
 }

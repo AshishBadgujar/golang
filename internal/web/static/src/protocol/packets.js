@@ -2,6 +2,7 @@ import {
   deliveryStatus,
   presenceStatus,
 } from "./protobuf.js";
+import { createId } from "../utils/id.js";
 
 export const PROTOCOL_VERSION = 1;
 
@@ -41,7 +42,7 @@ export function createDirectMessage({
     peerUserId: toUserId,
     payload: {
       directMessage: {
-        messageId: crypto.randomUUID(),
+        messageId: createId(),
         toUserId,
         body,
         sentAtUnixMs: Date.now(),
@@ -95,7 +96,7 @@ export function deliveryStatusName(status) {
 
 function basePacket({ sessionId = "", peerUserId = "", payload }) {
   return {
-    packetId: crypto.randomUUID(),
+    packetId: createId(),
     protocolVersion: PROTOCOL_VERSION,
     sentAtUnixMs: Date.now(),
     sessionId,

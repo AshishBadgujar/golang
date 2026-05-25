@@ -8,8 +8,10 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/quic-go/quic-go/http3"
@@ -55,6 +57,7 @@ func (g *Gateway) Run(ctx context.Context) error {
 	}
 
 	h3Mux.HandleFunc("/healthz", g.handleHealth)
+	h3Mux.HandleFunc("/config.js", g.handleConfigJS)
 	h3Mux.HandleFunc(g.cfg.WebTransportPath, func(w http.ResponseWriter, r *http.Request) {
 		g.handleWebTransport(w, r, wtServer)
 	})
@@ -131,7 +134,7 @@ func (g *Gateway) handleHealth(w http.ResponseWriter, _ *http.Request) {
 	_, _ = w.Write([]byte("ok\n"))
 }
 
-func (g *Gateway) handleConfigJS(w http.ResponseWriter, _ *http.Request) {
+func (g *Gateway) handleConfigJS(w http.ResponseWriter, r *http.Request) {
 	hash, err := certificateHash(g.cfg.CertFile, g.cfg.KeyFile)
 	if err != nil {
 		g.logger.Warn("failed to compute webtransport certificate hash", "error", err)
@@ -143,9 +146,28 @@ func (g *Gateway) handleConfigJS(w http.ResponseWriter, _ *http.Request) {
 	_, _ = fmt.Fprintf(
 		w,
 		"window.QUIC_CHAT_CONFIG = { gatewayUrl: %q, serverCertificateHash: %q };\n",
-		"https://localhost"+g.cfg.HTTP3Addr+g.cfg.WebTransportPath,
+		g.gatewayURL(r),
 		hash,
 	)
+}
+
+func (g *Gateway) gatewayURL(r *http.Request) string {
+	host := r.Host
+	if requestHost, _, err := net.SplitHostPort(r.Host); err == nil {
+		host = requestHost
+	}
+
+	port := "443"
+	if _, configuredPort, err := net.SplitHostPort(g.cfg.HTTP3Addr); err == nil && configuredPort != "" {
+		port = configuredPort
+	} else if strings.HasPrefix(g.cfg.HTTP3Addr, ":") {
+		port = strings.TrimPrefix(g.cfg.HTTP3Addr, ":")
+	}
+
+	if port == "443" {
+		return "https://" + host + g.cfg.WebTransportPath
+	}
+	return "https://" + net.JoinHostPort(host, port) + g.cfg.WebTransportPath
 }
 
 func (g *Gateway) handleWebTransport(w http.ResponseWriter, r *http.Request, server *webtransport.Server) {
@@ -256,6 +278,10 @@ func (g *Gateway) writePackets(ctx context.Context, stream *webtransport.Stream,
 func (g *Gateway) checkOrigin(r *http.Request) bool {
 	origin := r.Header.Get("Origin")
 	if origin == "" {
+		return true
+	}
+
+	if slices.Contains(g.cfg.AllowedOrigins, "*") {
 		return true
 	}
 
