@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QUIC Chat</title>
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body data-mode="chat">
+    <input type="checkbox" id="mob-chat" class="mob-chat-state" hidden />
+    <input type="checkbox" id="add-friend" class="add-friend-state" hidden />
+    <input id="gatewayUrl" type="hidden" value="https://localhost:4433/chat" />
+
+    <!-- ============== APP (chat shell) ============== -->
+    <div class="app">
+      <!-- ====== LIST PANEL ====== -->
+      <section class="list">
+        <div class="search">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search" />
+        </div>
+
+        <div class="messages-card">
+          <div class="list-title-row">
+            <h1 class="list-title">Messages</h1>
+            <span id="contactCount" class="mini-count">0</span>
+          </div>
+          <div id="contactList" class="conversations"></div>
+          <label for="add-friend" class="fab" aria-label="Add a friend">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="10" cy="9" r="3.5" />
+              <path d="M3.5 19a6.5 6.5 0 0 1 13 0" />
+              <path d="M19 8v6M16 11h6" />
+            </svg>
+          </label>
+        </div>
+
+        <!-- self profile bar -->
+        <div class="self-bar">
+          <span id="ownAvatar" class="avatar self-avatar">Q</span>
+          <div class="self-meta">
+            <strong id="ownUsername">No profile</strong>
+            <span class="self-status">
+              <i id="statusDot" class="status-dot"></i>
+              <span id="connectionLabel">disconnected</span>
+            </span>
+          </div>
+          <button
+            id="copyUserIdButton"
+            type="button"
+            class="icon-btn"
+            title="Copy your user ID"
+            aria-label="Copy your user ID"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="9" y="9" width="11" height="11" rx="2" />
+              <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+            </svg>
+          </button>
+          <button
+            id="resetProfileButton"
+            type="button"
+            class="icon-btn"
+            title="Reset profile"
+            aria-label="Reset profile"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 12a9 9 0 1 0 3-6.7" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+        </div>
+
+        <label
+          for="mob-chat"
+          class="m-list-overlay"
+          aria-label="Open conversation"
+        ></label>
+      </section>
+
+      <!-- ====== CHAT PANEL ====== -->
+      <section class="chat">
+        <header class="chat-header">
+          <label for="mob-chat" class="back-btn" aria-label="Back">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M15 6 9 12l6 6" />
+            </svg>
+          </label>
+          <div class="chat-user">
+            <span id="activeAvatar" class="avatar chat-user-avatar">Q</span>
+            <div>
+              <h2 id="activeName">Add a friend</h2>
+              <div id="activeStatus" class="online" data-status="offline">
+                No contact selected
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div id="messageList" class="messages" aria-live="polite"></div>
+        <div id="typingIndicator" class="typing-indicator"></div>
+
+        <form id="messageForm" class="input-row">
+          <input
+            id="mediaInput"
+            type="file"
+            multiple
+            hidden
+          />
+          <div class="input-wrap">
+            <button
+              id="attachButton"
+              type="button"
+              class="tool-btn attach"
+              title="Send files"
+              aria-label="Send files"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M21 12.5 12.5 21a5.5 5.5 0 0 1-7.78-7.78L13.5 4.44a3.7 3.7 0 1 1 5.23 5.23l-8.78 8.78a1.85 1.85 0 1 1-2.62-2.62l7.9-7.9"
+                />
+              </svg>
+            </button>
+            <button
+              id="recordButton"
+              type="button"
+              class="tool-btn record"
+              title="Record audio"
+              aria-label="Record audio"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" />
+                <path d="M19 11a7 7 0 0 1-14 0" />
+                <path d="M12 18v3" />
+              </svg>
+            </button>
+            <span id="recordingStatus" class="recording-status" hidden>
+              <span class="recording-pulse"></span>
+              Recording
+            </span>
+            <button
+              id="stopRecordingButton"
+              type="button"
+              class="stop-recording"
+              hidden
+            >
+              Stop
+            </button>
+            <input
+              id="messageInput"
+              placeholder="Choose a friend"
+              autocomplete="off"
+            />
+          </div>
+          <button class="send" type="submit" aria-label="Send">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m4 12 16-8-6 18-3-7-7-3Z" />
+            </svg>
+          </button>
+        </form>
+      </section>
+    </div>
+
+    <!-- ============== ADD-FRIEND MODAL ============== -->
+    <div class="modal" role="dialog" aria-labelledby="add-friend-title">
+      <label for="add-friend" class="modal-backdrop" aria-label="Close"></label>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="add-friend-title">Add a Friend</h3>
+          <label for="add-friend" class="modal-close" aria-label="Close">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </label>
+        </div>
+        <p class="modal-sub">
+          Add a friend by entering their user ID and a display name to remember
+          them by.
+        </p>
+        <form id="addFriendForm" class="modal-form">
+          <div class="modal-field">
+            <label for="friendId">User ID</label>
+            <input
+              id="friendId"
+              type="text"
+              placeholder="e.g. user_xxxxxxxx"
+              spellcheck="false"
+              autocomplete="off"
+            />
+          </div>
+          <div class="modal-field">
+            <label for="friendName">Display Name</label>
+            <input
+              id="friendName"
+              type="text"
+              placeholder="e.g. Alex"
+              maxlength="32"
+              autocomplete="off"
+            />
+          </div>
+          <div class="modal-actions">
+            <label for="add-friend" class="btn btn-secondary">Cancel</label>
+            <button type="submit" class="btn btn-primary">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                width="14"
+                height="14"
+              >
+                <circle cx="10" cy="9" r="3.5" />
+                <path d="M3.5 19a6.5 6.5 0 0 1 13 0" />
+                <path d="M19 8v6M16 11h6" />
+              </svg>
+              Add Friend
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="./config.js"></script>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

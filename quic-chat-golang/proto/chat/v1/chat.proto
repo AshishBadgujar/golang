@@ -1,0 +1,102 @@
+syntax = "proto3";
+
+package chat.v1;
+
+option go_package = "quic-chat/internal/protobuf/gen/chat/v1;chatv1";
+
+message ChatPacket {
+  string packet_id = 1;
+  uint32 protocol_version = 2;
+  int64 sent_at_unix_ms = 3;
+  string session_id = 4;
+  string peer_user_id = 5;
+
+  oneof payload {
+    ClientHello client_hello = 10;
+    ServerHello server_hello = 11;
+    Error error = 12;
+
+    PresenceSubscribe presence_subscribe = 20;
+
+    DirectMessage direct_message = 30;
+    DeliveryAck delivery_ack = 31;
+
+    PresenceUpdate presence_update = 40;
+    TypingIndicator typing_indicator = 41;
+  }
+}
+
+message ClientHello {
+  string username = 1;
+  string user_id = 2;
+  string avatar_url = 3;
+}
+
+message ServerHello {
+  string session_id = 1;
+  string user_id = 2;
+  uint32 protocol_version = 3;
+  string username = 4;
+  string avatar_url = 5;
+}
+
+message Error {
+  string code = 1;
+  string message = 2;
+  bool retryable = 3;
+}
+
+message PresenceSubscribe {
+  repeated string user_ids = 1;
+}
+
+message DirectMessage {
+  string message_id = 1;
+  string from_user_id = 2;
+  string from_username = 3;
+  string to_user_id = 4;
+  string body = 5;
+  int64 sent_at_unix_ms = 6;
+  string from_avatar_url = 7;
+  bytes media_data = 8;
+  string media_mime_type = 9;
+  string media_file_name = 10;
+}
+
+message DeliveryAck {
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    STATUS_DELIVERED = 1;
+    STATUS_OFFLINE = 2;
+    STATUS_FAILED = 3;
+  }
+
+  string message_id = 1;
+  string to_user_id = 2;
+  Status status = 3;
+  string detail = 4;
+}
+
+message PresenceUpdate {
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    STATUS_ONLINE = 1;
+    STATUS_OFFLINE = 2;
+    STATUS_AWAY = 3;
+  }
+
+  string user_id = 1;
+  string username = 2;
+  Status status = 3;
+  int64 updated_at_unix_ms = 4;
+  string avatar_url = 5;
+}
+
+message TypingIndicator {
+  string user_id = 1;
+  string username = 2;
+  string to_user_id = 3;
+  bool is_typing = 4;
+  int64 sent_at_unix_ms = 5;
+  string avatar_url = 6;
+}
